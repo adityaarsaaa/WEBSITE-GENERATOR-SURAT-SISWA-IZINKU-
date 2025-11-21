@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IZINKU - Generator Surat Izin Jawa Timur</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- JS Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"></script>
+
+    <style>
+        :root {
+            --neon-pink: #FF0080;
+            --neon-cyan: #00FFFF;
+            --neon-lime: #39FF14;
+            --neon-orange: #FF5E00;
+            --neon-purple: #9D00FF;
+            --neon-yellow: #FFFF00;
+            --neon-blue: #00BFFF;
+            --neon-red: #FF1744;
+            --bg-dark: #0A0A0A;
+            --bg-card: rgba(20, 20, 20, 0.8);
+            --bg-input: rgba(30, 30, 30, 0.9);
+            --text-primary: #fff;
+            --gradient-1: linear-gradient(135deg, #FF0080, #9D00FF);
+            --gradient-3: linear-gradient(135deg, #39FF14, #FFFF00);
+            --neon-glow: 0 0 10px currentColor, 0 0 20px currentColor, 0 0 30px currentColor;
+            --shadow-neon: 0 0 25px rgba(0, 255, 255, 0.5);
+            --font-primary: 'Inter', sans-serif;
+            --font-display: 'Orbitron', sans-serif;
+        }
+
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:var(--font-primary);background:var(--bg-dark);color:var(--text-primary);line-height:1.6;min-height:100vh;overflow-x:hidden;}
+
+        /* ===== PARTIKEL NEON BACKGROUND ===== */
+        body::before{
+            content:'';position:fixed;inset:0;background:
+                radial-gradient(circle at 20% 50%,rgba(255,0,128,.15) 0%,transparent 60%),
+                radial-gradient(circle at 80% 80%,rgba(0,255,255,.15) 0%,transparent 60%),
+                radial-gradient(circle at 40% 80%,rgba(57,255,20,.15) 0%,transparent 60%);
+            animation:bgPulse 4s ease-in-out infinite;z-index:-1;
+        }
+        @keyframes bgPulse{0%,100%{opacity:.4;}50%{opacity:1;}}
+
+        /* ===== SPLASH SCREEN ===== */
+        .splash{position:fixed;inset:0;background:var(--bg-dark);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;animation:fadeOut 1s ease 2.5s forwards;}
+        .splash-logo{width:150px;height:150px;background:var(--gradient-1);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:4rem;color:#fff;animation:neonRotate 3s linear infinite, pulseGlow 2s infinite;box-shadow:var(--neon-glow);}
+        @keyframes neonRotate{from{transform:rotate(0deg) scale(1);}50%{transform:rotate(180deg) scale(1.1);}to{transform:rotate(360deg) scale(1);}}
+        @keyframes pulseGlow{0%,100%{box-shadow:0 0 20px #ff0080,0 0 40px #ff0080;}50%{box-shadow:0 0 30px #00ffff,0 0 60px #00ffff;}}
+        .splash-title{font-family:var(--font-display);font-size:4rem;font-weight:900;color:var(--neon-lime);letter-spacing:3px;text-transform:uppercase;margin-top:2rem;animation:glitch 2s infinite;}
+        @keyframes glitch{0%,100%{text-shadow:0 0 10px var(--neon-lime);}20%{text-shadow:-2px 0 10px #ff0080,2px 0 10px #00ffff;}40%{text-shadow:2px 0 10px #ff0080,-2px 0 10px #00ffff;}60%{text-shadow:0 0 10px var(--neon-lime);}}
+        .splash-subtitle{color:var(--neon-cyan);font-size:1.3rem;margin-top:1rem;animation:glowText 3s ease-in-out infinite;}
+        @keyframes glowText{0%,100%{text-shadow:0 0 10px var(--neon-cyan);}50%{text-shadow:0 0 20px var(--neon-cyan),0 0 30px var(--neon-cyan);}}
+        @keyframes fadeOut{to{opacity:0;visibility:hidden;}}
+
+        /* ===== NAVBAR ===== */
+        .navbar{background:rgba(20,20,20,.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--neon-cyan);padding:0rem 0;position:sticky;top:0;z-index:100;box-shadow:var(--shadow-neon);}
+        .nav-container{max-width:1200px;margin:0 auto;padding:0 2rem;display:flex;justify-content:space-between;align-items:center;}
+        .logo{font-family:var(--font-display);font-size:2.2rem;font-weight:900;color:var(--neon-cyan);letter-spacing:2px;text-transform:uppercase;animation:float 3s ease-in-out infinite;}
+        @keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+        .stats{font-size:.875rem;color:var(--neon-lime);text-shadow:0 0 5px var(--neon-lime);}
+
+        /* ===== HEADER ===== */
+        .header-section{text-align:center;margin-bottom:3rem;padding:3rem;background:var(--bg-card);backdrop-filter:blur(10px);border-radius:20px;border:1px solid var(--neon-pink);box-shadow:0 0 30px rgba(255,0,128,.5);animation:float 3s ease-in-out infinite;}
+        .main-title{font-family:var(--font-display);font-size:3.5rem;font-weight:900;color:var(--neon-lime);letter-spacing:3px;text-transform:uppercase;margin-bottom:1rem;animation:glitch 2s infinite;}
+        .main-subtitle{font-size:1.5rem;color:var(--neon-orange);text-shadow:0 0 2px var(--neon-orange);}
+
+        /* ===== GRID & CARDS ===== */
+        .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-bottom:2rem;}
+        @media(max-width:768px){.form-grid{grid-template-columns:1fr;}}
+        .card{background:var(--bg-card);backdrop-filter:blur(10px);border-radius:20px;padding:2.5rem;border:1px solid var(--neon-purple);box-shadow:0 0 30px rgba(157,0,255,.5);transition:all .3s ease;animation:slideUp .6s ease-out, pulseGlow 4s infinite;}
+        @keyframes slideUp{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+        @keyframes pulseGlow{0%,100%{box-shadow:0 0 20px rgba(157,0,255,.5);}50%{box-shadow:0 0 40px rgba(0,255,255,.7);}}
+        .card-title{font-size:1.8rem;font-weight:600;color:var(--neon-yellow);margin-bottom:2rem;display:flex;align-items:center;gap:.5rem;text-shadow:0 0 10px var(--neon-yellow);}
+
+        /* ===== FORM ELEMENTS ===== */
+        .form-group{margin-bottom:1.5rem;}
+        .form-label{display:block;font-weight:500;color:var(--neon-cyan);margin-bottom:.5rem;font-size:.875rem;text-shadow:0 0 5px var(--neon-cyan);}
+        .form-input,.form-select,.form-textarea{width:100%;padding:1rem;border:2px solid var(--neon-blue);border-radius:10px;font-size:1rem;background:var(--bg-input);color:var(--text-primary);transition:all .3s ease;box-shadow:0 0 10px rgba(0,191,255,.3);}
+        .form-input:focus,.form-select:focus,.form-textarea:focus{outline:none;border-color:var(--neon-cyan);box-shadow:0 0 20px var(--neon-cyan);transform:scale(1.02);}
+
+        /* ===== RADIO GROUP ===== */
+        .radio-group{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;}
+        .radio-option input{display:none;}
+        .radio-option label{display:block;padding:1rem;border:2px solid var(--neon-blue);border-radius:10px;text-align:center;cursor:pointer;transition:all .3s ease;font-weight:500;background:var(--bg-input);color:var(--text-primary);box-shadow:0 0 10px rgba(0,191,255,.3);}
+        .radio-option input:checked + label{border-color:var(--neon-lime);background:rgba(57,255,20,.2);color:var(--neon-lime);box-shadow:0 0 20px var(--neon-lime);transform:scale(1.05);}
+
+        /* ===== BUTTONS ===== */
+        .btn{padding:1rem 2rem;border-radius:10px;font-size:1rem;font-weight:600;cursor:pointer;transition:all .3s ease;border:none;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;position:relative;overflow:hidden;}
+        .btn::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);transition:left .5s;}
+        .btn:hover::before{left:100%;}
+        .btn-primary{background:var(--gradient-1);color:#fff;box-shadow:0 0 20px rgba(255,0,128,.5);animation:shake .4s infinite alternate;}
+        @keyframes shake{0%{transform:translateY(0);}100%{transform:translateY(-3px);}}
+        .btn-secondary{background:transparent;color:var(--neon-cyan);border:2px solid var(--neon-cyan);box-shadow:0 0 10px var(--neon-cyan);}
+        .btn-secondary:hover{background:rgba(0,255,255,.1);box-shadow:0 0 20px var(--neon-cyan);}
+        .btn-success{background:transparent;color:var(--neon-lime);border:2px solid var(--neon-lime);box-shadow:0 0 10px var(--neon-lime);}
+        .btn-success:hover{background:rgba(57,255,20,.1);box-shadow:0 0 20px var(--neon-lime);}
+        .btn-danger{background:transparent;color:var(--neon-red);border:2px solid var(--neon-red);box-shadow:0 0 10px var(--neon-red);}
+        .btn-danger:hover{background:rgba(255,23,68,.1);box-shadow:0 0 20px var(--neon-red);}
+        .btn-full{width:100%;}
+
+        /* ===== PREVIEW ===== */
+        .preview-container{position:relative;}
+        .preview-textarea{width:100%;min-height:400px;padding:1.5rem;border:2px solid var(--neon-orange);border-radius:15px;font-family:'Times New Roman',Times,serif;font-size:1rem;line-height:1.8;background:var(--bg-input);color:var(--text-primary);resize:vertical;box-shadow:0 0 20px rgba(255,94,0,.3);}
+        .preview-textarea:focus{outline:none;border-color:var(--neon-orange);box-shadow:0 0 30px var(--neon-orange);}
+        .preview-actions{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.5rem;}
+        @media(max-width:480px){.preview-actions{grid-template-columns:1fr;}}
+        .qr-container{text-align:center;margin-top:1.5rem;padding:1.5rem;background:rgba(255,255,255,.05);border-radius:15px;border:1px solid var(--neon-purple);display:none;animation:fadeIn .5s ease;}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+
+        /* ===== HISTORY ===== */
+        .history-section{margin-top:2rem;}
+        .history-item{background:var(--bg-card);border:1px solid var(--neon-lime);border-radius:15px;padding:1.5rem;margin-bottom:1rem;transition:all .3s ease;box-shadow:0 0 15px rgba(57,255,20,.3);animation:float 2s ease-in-out infinite;}
+        @keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+        .history-item:hover{transform:translateX(10px) scale(1.02);box-shadow:0 0 25px rgba(57,255,20,.5);}
+        .history-empty{text-align:center;padding:3rem;color:var(--neon-cyan);font-style:italic;text-shadow:0 0 10px var(--neon-cyan);}
+
+        /* ===== TOAST ===== */
+        .toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(100px);background:var(--gradient-1);color:#fff;padding:1.5rem 2rem;border-radius:15px;box-shadow:0 0 30px rgba(255,0,128,.7);opacity:0;transition:all .3s ease;z-index:1000;max-width:90%;font-weight:600;text-align:center;border:1px solid var(--neon-pink);animation:popIn .4s ease forwards;}
+        @keyframes popIn{from{opacity:0;transform:translateX(-50%) translateY(20px) scale(.9);}to{opacity:1;transform:translateX(-50%) translateY(0) scale(1);}}
+        .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+        /* ===== MASCOT ===== */
+        .mascot{position:fixed;bottom:2rem;right:2rem;width:80px;height:80px;background:var(--gradient-3);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .3s ease;box-shadow:0 0 30px rgba(57,255,20,.7);z-index:100;animation:bounce 2s infinite, rotate 8s linear infinite;}
+        @keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+        @keyframes rotate{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+        .mascot:hover{transform:scale(1.2) rotate(360deg);box-shadow:0 0 40px rgba(57,255,20,.9);}
+        .mascot-icon{font-size:2.5rem;color:white;animation:wiggle 1s infinite;}
+        @keyframes wiggle{0%,100%{transform:rotate(-5deg);}50%{transform:rotate(5deg);}}
+
+        /* ===== FOOTER ===== */
+        .footer{text-align:center;padding:3rem;color:var(--neon-cyan);font-size:.875rem;margin-top:3rem;border-top:1px solid var(--neon-cyan);text-shadow:0 0 10px var(--neon-cyan);}
+
+        /* ===== RESPONSIVE ===== */
+        @media(max-width:768px){.main-title{font-size:2.5rem;}.main-subtitle{font-size:1.2rem;}.mascot{width:60px;height:60px;bottom:1rem;right:1rem;}.mascot-icon{font-size:2rem;}}
+
+        /* ===== RIPPLE EFFECT ===== */
+        .ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.6);transform:scale(0);animation:ripple .6s linear;pointer-events:none;}
+        @keyframes ripple{to{transform:scale(4);opacity:0;}}
+
+        /* ===== EXTRA GLOW PULSE ===== */
+        @keyframes glowPulse{0%,100%{box-shadow:0 0 15px currentColor;}50%{box-shadow:0 0 30px currentColor,0 0 60px currentColor;}}
+    </style>
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div class="splash" id="splash">
+        <div class="splash-logo"><i class="fas fa-file-signature"></i></div>
+        <h1 class="splash-title">IZINKU</h1>
+        <p class="splash-subtitle">Generator Surat Izin Siswa Jawa Timur</p>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">IZINKU</div>
+            <div class="stats" id="stats">Surat hari ini: 0 | Total: 0</div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Header Section -->
+        <div class="header-section slide-up">
+            <h1 class="main-title">IZINKU</h1>
+            <p class="main-subtitle">Generator Surat Izin Siswa Jawa Timur</p>
+        </div>
+
+        <!-- Form Grid -->
+        <div class="form-grid">
+            <!-- Form Card -->
+            <div class="card slide-up">
+                <h2 class="card-title"><i class="fas fa-edit" style="color: var(--neon-cyan);"></i> Isi Data Surat</h2>
+
+                <div class="form-group">
+                    <label class="form-label">Kota/Kabupaten</label>
+                    <select class="form-select" id="kota">
+                        <option value="Malang">Malang</option>
+                        <option value="Surabaya">Surabaya</option>
+                        <option value="Sidoarjo">Sidoarjo</option>
+                        <option value="Gresik">Gresik</option>
+                        <option value="Mojokerto">Mojokerto</option>
+                        <option value="Pasuruan">Pasuruan</option>
+                        <option value="Probolinggo">Probolinggo</option>
+                        <option value="Kediri">Kediri</option>
+                        <option value="Tulungagung">Tulungagung</option>
+                        <option value="Blitar">Blitar</option>
+                        <option value="Jombang">Jombang</option>
+                        <option value="Ngawi">Ngawi</option>
+                        <option value="Magetan">Magetan</option>
+                        <option value="Madiun">Madiun</option>
+                        <option value="Nganjuk">Nganjuk</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Tanggal</label>
+                    <input type="date" class="form-input" id="tanggal">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Kepada Yth.</label>
+                    <input type="text" class="form-input" id="kepada" placeholder="Bapak/Ibu Wali Kelas">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Nama Siswa</label>
+                    <input type="text" class="form-input" id="namaSiswa" placeholder=>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Kelas</label>
+                    <input type="text" class="form-input" id="kelas" placeholder="X/XI/XII">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Alamat Siswa</label>
+                    <input type="text" class="form-input" id="alamat" placeholder=>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Alasan</label>
+                    <textarea class="form-textarea" id="alasan" placeholder="sakit / ada acara keluarga / urgent..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Nama Orang Tua/Wali</label>
+                    <input type="text" class="form-input" id="namaWali" placeholder=>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Nama Sekolah</label>
+                    <input type="text" class="form-input" id="sekolah" placeholder="SMAN 7 KEDIRI">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Jenis Surat</label>
+                    <select class="form-select" id="jenisSurat">
+                        <option value="tidak-masuk">Izin Tidak Masuk</option>
+                        <option value="pulang">Izin Pulang</option>
+                        <option value="meninggalkan-pelajaran">Izin Meninggalkan Pelajaran</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Pilih Bahasa</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" name="bahasa" id="standard" value="standard" checked>
+                            <label for="standard">Indonesia</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" name="bahasa" id="jawa" value="jawa">
+                            <label for="jawa">Jawa</label>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary btn-full" onclick="generateSurat()">
+                    <span id="btnText">Generate Surat</span>
+                    <span id="btnSpin" class="spinner" style="display: none;"></span>
+                </button>
+            </div>
+
+            <!-- Preview Card -->
+            <div class="card slide-up">
+                <h2 class="card-title"><i class="fas fa-eye" style="color: var(--neon-lime);"></i> Preview Surat</h2>
+
+                <div class="preview-container">
+                    <textarea class="preview-textarea" id="preview" readonly placeholder="Surat akan muncul di sini setelah Anda mengisi form dan klik Generate Surat..."></textarea>
+
+                    <div class="preview-actions">
+                        <button class="btn btn-danger" onclick="generatePDF()"><i class="fas fa-file-pdf"></i> Jadikan PDF</button>
+                        <button class="btn btn-secondary" onclick="copyText()"><i class="fas fa-copy"></i> Copy Text</button>
+                        <button class="btn btn-success" onclick="saveToHistory()"><i class="fas fa-save"></i> Simpan</button>
+                        <button class="btn btn-secondary" onclick="shareWhatsApp()" id="waBtn" style="display: none;"><i class="fab fa-whatsapp"></i> WhatsApp</button>
+                    </div>
+
+                    <div class="qr-container" id="qrBox">
+                        <p style="font-size: 0.875rem; margin-bottom: 0.5rem; color: var(--neon-purple);">QR Code untuk surat ini:</p>
+                        <canvas id="qrcode"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Section -->
+        <div class="card history-section slide-up">
+            <h2 class="card-title"><i class="fas fa-history" style="color: var(--neon-orange);"></i> Riwayat Surat</h2>
+            <div id="historyList">
+                <div class="history-empty">Belum ada surat tersimpan.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mascot -->
+    <div class="mascot" onclick="maskotTalk()" title="Aku Arek Suroboyo!">
+        <div class="mascot-icon"><i class="fas fa-smile"></i></div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Main JavaScript -->
+    <script>
+        /* ---------- Inisialisasi ---------- */
+        document.addEventListener('DOMContentLoaded', () => {
+            loadStats();
+            loadHistory();
+            setTodayDate();
+
+            // Auto-generate saat mengetik
+            const inputs = document.querySelectorAll('input, select, textarea');
+            inputs.forEach(input => input.addEventListener('input', debounce(autoGenerate, 500)));
+
+            // Ripple effect untuk semua tombol
+            const buttons = document.querySelectorAll('.btn');
+            buttons.forEach(btn => btn.addEventListener('click', ripple));
+        });
+
+        const $ = q => document.querySelector(q);
+        const $$ = q => document.querySelectorAll(q);
+
+        function debounce(fn, ms) {
+            let t;
+            return (...a) => {
+                clearTimeout(t);
+                t = setTimeout(() => fn(...a), ms);
+            };
+        }
+
+        function showToast(msg, dur = 3000) {
+            const toast = $('#toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), dur);
+        }
+
+        function setTodayDate() {
+            const today = new Date().toISOString().split('T')[0];
+            $('#tanggal').value = today;
+        }
+
+        /* ---------- Ripple Effect ---------- */
+        function ripple(e) {
+            const btn = e.currentTarget;
+            const ripple = document.createElement('span');
+            ripple.classList.add('ripple');
+            const rect = btn.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            const x = e.clientX - rect.left - size / 2;
+            const y = e.clientY - rect.top - size / 2;
+            ripple.style.width = ripple.style.height = size + 'px';
+            ripple.style.left = x + 'px';
+            ripple.style.top = y + 'px';
+            btn.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 600);
+        }
+
+        /* ---------- Statistik ---------- */
+        function loadStats() {
+            const today = new Date().toDateString();
+            let data = JSON.parse(localStorage.getItem('suratStats') || '{}');
+            if (data.date !== today) data = { date: today, count: 0 };
+
+            const total = parseInt(localStorage.getItem('totalSurat') || '0');
+            $('#stats').textContent = `Surat hari ini: ${data.count} | Total: ${total}`;
+        }
+
+        function incrementStats() {
+            const today = new Date().toDateString();
+            let data = JSON.parse(localStorage.getItem('suratStats') || '{}');
+            if (data.date !== today) data = { date: today, count: 0 };
+
+            data.count++;
+            localStorage.setItem('suratStats', JSON.stringify(data));
+
+            let total = parseInt(localStorage.getItem('totalSurat') || '0');
+            total++;
+            localStorage.setItem('totalSurat', total);
+
+            loadStats();
+        }
+
+        /* ---------- Format Tanggal ---------- */
+        function formatTanggalJatim(tglISO) {
+            if (!tglISO) return 'Tanggal tidak valid';
+
+            const hari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const bulan = ['Januari','Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+            const d = new Date(tglISO);
+            if (isNaN(d)) return 'Tanggal tidak valid';
+
+            return `${hari[d.getDay()]}, ${d.getDate()} ${bulan[d.getMonth()]} ${d.getFullYear()}`;
+        }
+
+        /* ---------- Template Surat ---------- */
+        const templates = {
+            'tidak-masuk': {
+                standard: `{kota}, {tanggal}
+Kepada Yth.
+{kepada}
+SMA {sekolah}
+
+Dengan hormat,
+Yang bertanda tangan di bawah ini, orang tua/wali murid dari:
+Nama       : {namaSiswa}
+Kelas      : {kelas}
+Alamat     : {alamat}
+Dengan ini memberitahukan bahwa putra/putri kami tidak dapat mengikuti kegiatan belajar mengajar di sekolah pada hari ini, {tanggal}, dikarenakan {alasan}.
+Berkenaan dengan hal tersebut, kami mohon izin kepada Bapak/Ibu Wali Kelas agar putra/putri kami dapat tidak masuk sekolah pada hari ini.
+Demikian surat permohonan izin ini kami sampaikan. Atas perhatian dan kebijaksanaan Bapak/Ibu Wali Kelas, kami mengucapkan terima kasih.
+
+Hormat saya,
+{namaWali}`,
+                jawa: `{kota}, {tanggal}
+Kanggo:
+{kepada}
+SMA {sekolah}
+
+Kanthi pakurmatan,
+Ingkang tandha asma ing ngandhap punika, tiyang sepah/wali murid saking:
+Nama       : {namaSiswa}
+Kelas      : {kelas}
+Alamat     : {alamat}
+Kanthi asor kula ngaturaken bilih putra/putri kula mboten saged ndherek kegiatan sinau wonten sekolah ing dinten punika, {tanggal}, amargi {alasan}.
+Awit saking punika, kula nyuwun pangapunten saha nyuwun palilah dhumateng Bapak/Ibu Wali Kelas mugi putra/putri kula kaparingana mboten mlebet sekolah ing dinten punika.
+Mekaten serat nyuwun palilah punika kula aturaken. Dhumateng kawilujengan saha pangertosanipun Bapak/Ibu Wali Kelas, kula matur nuwun sanget.
+
+Hormat kula,
+{namaWali}`
+            },
+            'pulang': {
+                standard: `{kota}, {tanggal}
+Kepada Yth.
+{kepada}
+SMA {sekolah}
+
+Kepada Yth.
+Bapak/Ibu Guru Kelas {kelas}
+SMP/SMA/SD {nama sekolah}
+di tempat
+Dengan hormat,
+Yang bertanda tangan di bawah ini, orang tua/wali murid dari:
+Nama       : {namaSiswa}
+Kelas      : {kelas}
+Alamat     : {alamat}
+Dengan ini mengajukan permohonan izin bagi putra/putri kami untuk pulang lebih awal pada hari ini, {tanggal}, dikarenakan {alasan}.
+Berkenaan dengan hal tersebut, kami mohon izin dan kebijaksanaan Bapak/Ibu Guru untuk mengizinkan putra/putri kami pulang.
+Demikian surat permohonan izin ini kami sampaikan. Atas perhatian dan kebijaksanaan Bapak/Ibu Guru, kami mengucapkan terima kasih.
+
+Hormat kami,
+{namaWali}`,
+                jawa: `{kota}, {tanggal}
+Kanggo:
+{kepada}
+SMA {sekolah}
+
+Dhumateng Bapak/Ibu Guru ingkang kinurmatan,
+
+Kula minangka tiyang sepah/wali murid saking:
+Nama     : {namaSiswa}
+Kelas    : {kelas}
+Alamat   : {alamat}
+Kanthi asor kula ngaturaken bilih putra/putri kula mboten saged ndherek pelajaran ing dinten punika, amargi {alasan}.
+Pramila kula nyuwun pangapunten saha nyuwun palilah mugi putra/putri kula kaparingana boten ndherek piket ingkang sampun katata wekdalipun.
+Mekaten ingkang saged kula aturaken. Kanthi pakurmatan, kula matur nuwun sanget.
+Hormat kula,
+
+
+Hormat kula,
+{namaWali}`
+            },
+            'meninggalkan-pelajaran': {
+                standard: `{kota}, {tanggal}
+Kepada Yth.
+{kepada}
+SMA {sekolah}
+
+Dengan hormat,
+Yang bertanda tangan di bawah ini, orang tua/wali murid dari:
+Nama       : {namaSiswa}
+Kelas      : {kelas}
+Alamat     : {alamat}
+Dengan ini mengajukan permohonan izin bagi putra/putri kami untuk meninggalkan pelajaran pada hari ini, {tanggal}, dikarenakan {alasan}.
+Berkenaan dengan hal tersebut, kami mohon izin dan kebijaksanaan Bapak/Ibu Guru untuk mengizinkan putra/putri kami meninggalkan pelajaran dan pulang lebih awal.
+Demikian surat permohonan izin ini kami sampaikan. Atas perhatian dan kebijaksanaan Bapak/Ibu Guru, kami mengucapkan terima kasih.
+
+Hormat kami,
+{namaWali}`,
+                jawa: `{kota}, {tanggal}
+Kanggo:
+{kepada}
+SMA {sekolah}
+
+Kanthi pakurmatan,
+Ingkang tandha asma ing ngandhap punika, tiyang sepah/wali murid saking:
+Nama       : {namaSiswa}
+Kelas      : {kelas}
+Alamat     : {alamat}
+Kanthi asor kula ngaturaken bilih putra/putri kula dipun paringi palilah nilar pasinaon ing dinten punika, {tanggal}, amargi {alasan}.
+Awit saking punika, kula nyuwun pangapunten saha nyuwun palilah dhumateng Bapak/Ibu Guru mugi putra/putri kula kaparingana nilar pasinaon saha kondur langkung enjang.
+Mekaten serat nyuwun palilah punika kula aturaken. Dhumateng kawilujengan saha pangertosanipun Bapak/Ibu Guru, kula matur nuwun sanget. 
+
+Hormat kula,
+{namaWali}`
+            }
+        };
+
+        /* ---------- Fungsi Inti ---------- */
+        function autoGenerate() {
+            const nama = $('#namaSiswa').value.trim();
+            const kelas = $('#kelas').value.trim();
+            const alasan = $('#alasan').value.trim();
+            const kepada = $('#kepada').value.trim();
+
+            if (!nama || !kelas || !alasan || !kepada) {
+                $('#preview').value = '';
+                $('#qrBox').classList.remove('show');
+                $('#waBtn').style.display = 'none';
+                return;
+            }
+
+            const kota = $('#kota').value;
+            const tanggalISO = $('#tanggal').value;
+            const alamat = $('#alamat').value;
+            const namaWali = $('#namaWali').value;
+            const sekolah = $('#sekolah').value;
+            const jenis = $('#jenisSurat').value;
+            const bahasa = document.querySelector('input[name="bahasa"]:checked').value;
+
+            const tanggal = formatTanggalJatim(tanggalISO);
+            const template = templates[jenis][bahasa];
+
+            const surat = template
+                .replace(/{kota}/g, kota)
+                .replace(/{tanggal}/g, tanggal)
+                .replace(/{kepada}/g, kepada)
+                .replace(/{namaSiswa}/g, nama)
+                .replace(/{kelas}/g, kelas)
+                .replace(/{alamat}/g, alamat)
+                .replace(/{alasan}/g, alasan)
+                .replace(/{namaWali}/g, namaWali)
+                .replace(/{sekolah}/g, sekolah);
+
+            $('#preview').value = surat;
+            $('#preview').classList.add('fade-in');
+            setTimeout(() => $('#preview').classList.remove('fade-in'), 500);
+
+            localStorage.setItem('suratTerakhir', JSON.stringify({
+                kota, tanggal: tanggalISO, kepada, nama, kelas, alamat, alasan, namaWali, sekolah, jenis, bahasa
+            }));
+
+            generateQR(surat);
+            $('#waBtn').style.display = 'inline-flex';
+            $('#qrBox').classList.add('show');
+        }
+
+        function generateSurat() {
+            autoGenerate();
+            $('#sndStamp').play().catch(() => {});
+            incrementStats();
+            showToast('Surat berhasil digenerate!');
+        }
+
+        function generateQR(text) {
+            const canvas = $('#qrcode');
+            new QRious({ element: canvas, value: text, size: 150, level: 'H' });
+        }
+
+        function copyText() {
+            const p = $('#preview');
+            if (!p.value.trim()) return showToast('Generate surat terlebih dahulu!');
+            navigator.clipboard.writeText(p.value)
+                .then(() => showToast('Teks berhasil disalin ke clipboard!'))
+                .catch(() => showToast('Gagal menyalin teks'));
+        }
+
+        function generatePDF() {
+            const p = $('#preview');
+            if (!p.value.trim()) return showToast('Generate surat terlebih dahulu!');
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+            const lines = doc.splitTextToSize(p.value, 160);
+            doc.setFontSize(12);
+            doc.setFont('times', 'normal');
+
+            let y = 25;
+            lines.forEach(line => {
+                if (y > 280) {
+                    doc.addPage();
+                    y = 25;
+                }
+                doc.text(line, 25, y);
+                y += 6;
+            });
+
+            doc.save(`surat-izin-${Date.now()}.pdf`);
+            showToast('PDF berhasil dibuat!');
+        }
+
+        function shareWhatsApp() {
+            const p = $('#preview');
+            if (!p.value.trim()) return showToast('Generate surat terlebih dahulu!');
+            const text = encodeURIComponent(p.value);
+            window.open(`https://wa.me/?text= ${text}`, '_blank');
+        }
+
+        function saveToHistory() {
+            const p = $('#preview');
+            if (!p.value.trim()) return showToast('Generate surat terlebih dahulu!');
+
+            const history = JSON.parse(localStorage.getItem('suratHistory') || '[]');
+            const item = {
+                id: Date.now(),
+                date: new Date().toISOString(),
+                content: p.value,
+                data: JSON.parse(localStorage.getItem('suratTerakhir') || '{}')
+            };
+
+            history.unshift(item);
+            if (history.length > 10) history.splice(10);
+            localStorage.setItem('suratHistory', JSON.stringify(history));
+
+            loadHistory();
+            showToast('Surat berhasil disimpan!');
+        }
+
+        function loadHistory() {
+            const history = JSON.parse(localStorage.getItem('suratHistory') || '[]');
+            const container = $('#historyList');
+            if (!history.length) return container.innerHTML = '<div class="history-empty">Belum ada surat tersimpan.</div>';
+
+            container.innerHTML = history.map(h => {
+                const tgl = new Date(h.date).toLocaleDateString('id-ID', {
+                    day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'
+                });
+                return `
+                    <div class="history-item">
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <div>
+                                <strong>${h.data.namaSiswa || 'Tanpa Nama'}</strong> - ${h.data.kelas || 'Tanpa Kelas'}
+                                <br><small style="color:var(--neon-cyan);">${tgl}</small>
+                            </div>
+                            <div style="display:flex;gap:0.5rem;">
+                                <button class="btn btn-secondary" onclick="loadHistoryItem(${h.id})" style="padding:0.5rem;"><i class="fas fa-eye"></i></button>
+                                <button class="btn btn-danger" onclick="deleteHistoryItem(${h.id})" style="padding:0.5rem;"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        function loadHistoryItem(id) {
+            const history = JSON.parse(localStorage.getItem('suratHistory') || '[]');
+            const item = history.find(h => h.id === id);
+            if (!item) return;
+
+            $('#preview').value = item.content;
+            $('#qrBox').classList.add('show');
+            $('#waBtn').style.display = 'inline-flex';
+            generateQR(item.content);
+            showToast('Surat berhasil dimuat!');
+        }
+
+        function deleteHistoryItem(id) {
+            if (!confirm('Apakah Anda yakin ingin menghapus surat ini?')) return;
+            const history = JSON.parse(localStorage.getItem('suratHistory') || '[]');
+            const filtered = history.filter(h => h.id !== id);
+            localStorage.setItem('suratHistory', JSON.stringify(filtered));
+            loadHistory();
+            showToast('Surat berhasil dihapus!');
+        }
+
+        function maskotTalk() {
+            const msgs = [
+                "Aku Arek Suroboyo!",
+                "Ojo bingung nulis surat izin!",
+                "Isi formnya terus klik generate!",
+                "Surat izinmu langsung jadi!",
+                "Mudah kan?",
+                "Jangan lupa save suratnya!",
+                "Share ke WhatsApp juga bisa!"
+            ];
+            showToast(msgs[Math.floor(Math.random() * msgs.length)], 2000);
+
+            const m = $('.mascot');
+            m.style.transform = 'scale(1.3) rotate(360deg)';
+            setTimeout(() => m.style.transform = '', 500);
+        }
+
+        /* ---------- Sembunyikan Splash ---------- */
+        window.addEventListener('load', () => {
+            setTimeout(() => $('#splash').style.display = 'none', 2500);
+        });
+    </script>
+</body>
+</html>
